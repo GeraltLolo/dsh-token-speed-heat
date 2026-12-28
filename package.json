@@ -1,0 +1,64 @@
+{
+  "name": "dsh-token-speed-heat",
+  "version": "0.2.3",
+  "description": "A tok/s readout that shifts from blue to red, plus optional AISPEEDRANK speed and token-usage leaderboards.",
+  "license": "MIT",
+  "author": "AISPEEDRANK",
+  "homepage": "https://aispeedrank.top",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeraltLolo/dsh-token-speed-heat.git"
+  },
+  "bugs": {
+    "url": "https://github.com/GeraltLolo/dsh-token-speed-heat/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-client-plugin",
+    "token-speed",
+    "leaderboard",
+    "aispeedrank"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "dsh": "*",
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  }
+}
