@@ -18,7 +18,7 @@
   - 我的名次
   - 立即同步当前会话
   - 删除服务器数据
-- 参与后，输入框下方会显示一个紧凑的排名徽章。
+- 参与后，输入框下方会显示一个紧凑的排名徽章；点击徽章会在新标签页打开公开榜单。
 
 ## 安装
 
@@ -81,5 +81,5 @@ npm test
 - Install from the DSH **Plugins** page as `dsh-token-speed-heat`, or run `dsh plugin --profile web add dsh-token-speed-heat` and then enable it.
 - Join by opening **Settings → AISPEEDRANK** and opting in. Sharing is **off by default**.
 - Only anonymous metrics, nickname, token counts, speed, turns/steps, and a locally hashed session key are uploaded. Conversation content, prompts, file paths, API keys, and raw session IDs are never uploaded.
-- The public leaderboard is at <https://aispeedrank.top>. Reports are client-generated and can be forged; this is a community/fun leaderboard.
+- The public leaderboard is at <https://aispeedrank.top>. Clicking the rank badge opens the leaderboard in a new browser tab. Reports are client-generated and can be forged; this is a community/fun leaderboard.
 - MIT licensed.

@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useMemo, useRef, useState } = React
 
     const NS = 'token-speed-heat'
-    const PLUGIN_VERSION = '0.2.3'
+    const PLUGIN_VERSION = '0.2.4'
 
     /** Tokens per second at or below this value render fully blue. */
     const MIN_TPS = 10
@@ -874,12 +874,17 @@ window.__ModuleLoader__.load({
         usage: usageRank === null ? t('unranked') : `#${usageRank}`,
         tokens: formatTokenCount(state.me.usage && state.me.usage.totalTokens),
       })
+      const leaderboardUrl = normalizeServerUrl(state.serverUrl) ?? DEFAULT_SERVER_URL
 
       return h(
-        'span',
+        'a',
         {
           'data-composer-stat': 'aispeedrank',
-          title,
+          href: leaderboardUrl,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          title: `${title} · ${t('badgeOpenHint')}`,
+          'aria-label': `${primary} — ${t('badgeOpenHint')}`,
           style: {
             display: 'inline-flex',
             alignItems: 'center',
@@ -888,6 +893,8 @@ window.__ModuleLoader__.load({
             border: '1px solid var(--dsw-alias-border-l2)',
             borderRadius: 'var(--dsw-radius-sm)',
             color: 'var(--dsw-alias-label-secondary)',
+            cursor: 'pointer',
+            textDecoration: 'none',
             fontSize: 'calc(var(--dsh-content-font-size-secondary, 13px) - 1px)',
             lineHeight: 'calc(20px + var(--dsh-content-font-delta-secondary, 0px))',
             fontVariantNumeric: 'tabular-nums',
@@ -1399,6 +1406,7 @@ window.__ModuleLoader__.load({
       badgeSpeed: '速榜 #{rank}',
       badgeUsage: '量榜 #{rank}',
       badgeTitle: 'AISPEEDRANK：速度榜 {speed}，用量榜 {usage}，累计 {tokens} token',
+      badgeOpenHint: '点击打开榜单',
       unranked: '未上榜',
       leaderboardTitle: '榜单',
       boardSpeed: '速度榜',
@@ -1464,6 +1472,7 @@ window.__ModuleLoader__.load({
       badgeSpeed: 'Speed #{rank}',
       badgeUsage: 'Usage #{rank}',
       badgeTitle: 'AISPEEDRANK — speed {speed}, usage {usage}, {tokens} tokens total',
+      badgeOpenHint: 'Click to open the leaderboard',
       unranked: 'unranked',
       leaderboardTitle: 'Leaderboard',
       boardSpeed: 'Speed board',

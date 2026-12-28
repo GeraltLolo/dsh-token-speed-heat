@@ -24,9 +24,14 @@ const ReactStub = {
     return { current: value }
   },
   useState(value) {
-    return [value, () => {}]
+    return [typeof value === 'function' ? value() : value, () => {}]
   },
 }
+
+let defaultFetchHandler = async () => {
+  throw new Error('unexpected default fetch')
+}
+globalThis.fetch = (url, init) => defaultFetchHandler(url, init)
 
 const mod = definition.factory((name) => {
   if (name === 'react') return ReactStub
@@ -127,12 +132,52 @@ test('registers composer controls and a settings section with bilingual copy', (
   assert.ok(zhKeys.includes('consentSend'))
   assert.ok(zhKeys.includes('boardError'))
   assert.ok(zhKeys.includes('badgeTitle'))
+  assert.ok(zhKeys.includes('badgeOpenHint'))
 
   assert.equal(mod.speedColor(10), 'rgb(37, 99, 235)')
   assert.equal(mod.speedColor(60), 'rgb(220, 38, 38)')
   assert.equal(mod.formatTps(9.96), '10')
   assert.equal(mod.normalizeServerUrl('https://example.com/rank/'), 'https://example.com/rank')
   assert.equal(mod.normalizeServerUrl('javascript:alert(1)'), null)
+})
+
+test('rank badge is a link that opens the leaderboard in a new tab', async () => {
+  const rankStore = mod.rankStore
+  const me = {
+    nickname: 'Alice',
+    speed: { rank: 1, tps: 50 },
+    usage: { rank: 1, totalTokens: 530, outputTokens: 500 },
+    turns: 1,
+    steps: 2,
+    updatedAt: 1_700_000_000_000,
+  }
+  defaultFetchHandler = async (url, init = {}) => {
+    const parsed = new URL(url)
+    if (parsed.pathname === '/api/report' && init.method === 'POST') {
+      return jsonResponse({ ok: true, me })
+    }
+    throw new Error(`unexpected default fetch: ${parsed.pathname}`)
+  }
+
+  assert.equal(rankStore.updateProfile({ nickname: 'Alice', serverUrl: 'https://rank.example.test/' }), true)
+  assert.equal(rankStore.setEnabled(true), true)
+  await rankStore.reportSession({ sessionId: 'session-link', metrics: metrics() })
+
+  const badge = mod.RankBadge({
+    sessionId: 'session-link',
+    useChat: (select) => select({ legacy: { nodes: [] } }),
+    useProjection: () => undefined,
+    t: (key, values = {}) => (key === 'badgeSpeed' ? `速榜 #${values.rank}` : key),
+  })
+
+  assert.equal(badge.type, 'a')
+  assert.equal(badge.props.href, 'https://rank.example.test')
+  assert.equal(badge.props.target, '_blank')
+  assert.equal(badge.props.rel, 'noopener noreferrer')
+  assert.match(badge.props.title, /badgeOpenHint/u)
+  assert.equal(badge.children[0], '速榜 #1')
+
+  rankStore.setEnabled(false)
 })
 
 test('opt-in store uploads a hashed snapshot, refreshes rank, and deletes it', async () => {
