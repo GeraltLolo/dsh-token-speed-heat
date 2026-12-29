@@ -135,6 +135,7 @@ test('registers composer controls and a settings section with bilingual copy', (
   assert.ok(zhKeys.includes('badgeOpenHint'))
   assert.ok(zhKeys.includes('nicknameHint'))
   assert.ok(zhKeys.includes('errorNicknameTaken'))
+  assert.ok(zhKeys.includes('errorNicknameBlocked'))
 
   assert.equal(mod.speedColor(10), 'rgb(37, 99, 235)')
   assert.equal(mod.speedColor(60), 'rgb(220, 38, 38)')
@@ -200,6 +201,26 @@ test('a nickname conflict surfaces as a dedicated error', async () => {
   assert.equal(store.getState().status, 'error')
   assert.equal(store.getState().error.code, 'nickname-taken')
   assert.equal(store.getState().error.status, 409)
+})
+
+test('a blocked nickname surfaces as a dedicated error', async () => {
+  const fakeFetch = async (url, init = {}) => {
+    const parsed = new URL(url)
+    if (parsed.pathname === '/api/report' && init.method === 'POST') {
+      return jsonResponse({ ok: false, error: 'nickname_blocked' }, 400)
+    }
+    throw new Error(`unexpected fetch: ${parsed.pathname}`)
+  }
+  const store = makeStore(memoryStorage(), fakeFetch)
+  assert.equal(store.updateProfile({ nickname: 'Blocked', serverUrl: 'https://rank.example.test' }), true)
+  assert.equal(store.setEnabled(true), true)
+
+  const result = await store.reportSession({ sessionId: 'session-1', metrics: metrics() })
+
+  assert.equal(result, null)
+  assert.equal(store.getState().status, 'error')
+  assert.equal(store.getState().error.code, 'nickname-blocked')
+  assert.equal(store.getState().error.status, 400)
 })
 
 test('opt-in store uploads a hashed snapshot, refreshes rank, and deletes it', async () => {

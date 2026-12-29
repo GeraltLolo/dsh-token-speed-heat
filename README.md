@@ -58,6 +58,7 @@
 - **速度榜**：会话至少需要 `100` 个 decode token；每个会话取平均解码速度，每个参与者取所有达标会话中的最高值。
 - **用量榜**：累计该参与者所有已上报会话的输入与输出 token。
 - 昵称全局唯一，不区分大小写；如果已被占用，设置页会提示你换一个昵称。
+- 昵称会经过敏感内容过滤；命中时会拒绝并提示换一个昵称。词表来自 safetext 中英文列表，并额外保留官方名称。
 - 每个浏览器 / DSH profile 是一个独立参与者；插件只统计它加载后打开过的会话。
 - 这是一个社区娱乐榜单，数据由客户端上报，无法完全防伪。把它当作一场友好的 DSH 玩家全球比拼。
 
@@ -90,7 +91,7 @@ npm test
 - **Speed readout**: shows the current session's average `tok/s` under the composer, shifting from blue to red.
 - **Rank badge**: after opting in, your speed or usage rank appears under the composer; clicking it opens the leaderboard in a new browser tab.
 - Install from the DSH **Plugins** page as `dsh-token-speed-heat`, or run `dsh plugin --profile web add dsh-token-speed-heat` and enable it.
-- Join by opening **Settings → AISPEEDRANK** and opting in. Sharing is **off by default**. Nicknames are globally unique and case-insensitive.
+- Join by opening **Settings → AISPEEDRANK** and opting in. Sharing is **off by default**. Nicknames are globally unique, case-insensitive, and checked against the safetext Chinese/English blocklists plus reserved names.
 - Only anonymous metrics, nickname, token counts, speed, turns/steps, and a locally hashed session key are uploaded. Conversation content, prompts, file paths, API keys, and raw session IDs are never uploaded.
 - The public leaderboard is at <https://aispeedrank.top>. Reports are client-generated and can be forged; this is a community/fun leaderboard.
 - MIT licensed.
