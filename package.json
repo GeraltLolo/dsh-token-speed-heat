@@ -1,6 +1,6 @@
 {
   "name": "dsh-token-speed-heat",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "A tok/s readout that shifts from blue to red, plus optional AISPEEDRANK speed and token-usage leaderboards.",
   "license": "MIT",
   "author": "AISPEEDRANK",

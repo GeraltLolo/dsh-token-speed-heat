@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useMemo, useRef, useState } = React
 
     const NS = 'token-speed-heat'
-    const PLUGIN_VERSION = '0.2.6'
+    const PLUGIN_VERSION = '0.2.7'
 
     /** Tokens per second at or below this value render fully blue. */
     const MIN_TPS = 10
