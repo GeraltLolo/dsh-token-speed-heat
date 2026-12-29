@@ -6,7 +6,7 @@ window.__ModuleLoader__.load({
     const { useEffect, useMemo, useRef, useState } = React
 
     const NS = 'token-speed-heat'
-    const PLUGIN_VERSION = '0.2.4'
+    const PLUGIN_VERSION = '0.2.5'
 
     /** Tokens per second at or below this value render fully blue. */
     const MIN_TPS = 10
@@ -531,6 +531,13 @@ window.__ModuleLoader__.load({
               return null
             }
             if (!state.enabled) return null
+            if (response.status === 409 && data && data.error === 'nickname_taken') {
+              setError('nickname-taken', {
+                status: response.status,
+                message: data.error,
+              })
+              return null
+            }
             setError(response.status === 429 ? 'rate-limited' : 'http', {
               status: response.status,
               message: data && typeof data.error === 'string' ? data.error : undefined,
@@ -734,6 +741,8 @@ window.__ModuleLoader__.load({
           return t('errorAuth')
         case 'rate-limited':
           return t('errorRateLimited')
+        case 'nickname-taken':
+          return t('errorNicknameTaken')
         case 'secure-context':
           return t('errorSecureContext')
         case 'http':
@@ -1132,6 +1141,7 @@ window.__ModuleLoader__.load({
               onChange: (event) => setNicknameDraft(event.target.value),
             }),
           ),
+          h('p', { className: 'aisr-hint' }, t('nicknameHint')),
           h(
             'details',
             { className: 'aisr-advanced' },
@@ -1382,6 +1392,7 @@ window.__ModuleLoader__.load({
       enableHint: '随时可以停止上报。停止后服务器上的已有数据仍会保留，除非你主动删除。',
       nicknameLabel: '榜单昵称',
       nicknamePlaceholder: '留空会自动生成',
+      nicknameHint: '昵称全局唯一，不区分大小写；如果已被占用，会提示你换一个。',
       serverLabel: '服务器地址',
       serverHint: '自部署或本地测试时使用；正式发布时应改成公网 HTTPS 地址。',
       advanced: '高级：服务器地址',
@@ -1426,6 +1437,7 @@ window.__ModuleLoader__.load({
       errorInvalidServer: '请输入有效的 http(s) 服务器地址',
       errorAuth: '服务器拒绝了这个参与身份',
       errorRateLimited: '上报太频繁，请稍后再试',
+      errorNicknameTaken: '这个昵称已经被占用，请换一个昵称',
       errorSecureContext: '当前页面不是安全上下文，无法生成安全身份或哈希会话标识',
       errorHttp: '服务器返回 HTTP {status}',
       errorDeleteNetwork: '无法连接服务器，数据未删除',
@@ -1448,6 +1460,7 @@ window.__ModuleLoader__.load({
       enableHint: 'You can stop sharing at any time. Existing server data remains until you delete it.',
       nicknameLabel: 'Leaderboard nickname',
       nicknamePlaceholder: 'Leave blank to generate one',
+      nicknameHint: 'Nicknames are globally unique and case-insensitive; if one is taken, you will be asked to choose another.',
       serverLabel: 'Server address',
       serverHint: 'Use a self-hosted or local test server; point release builds at a public HTTPS address.',
       advanced: 'Advanced: server address',
@@ -1492,6 +1505,7 @@ window.__ModuleLoader__.load({
       errorInvalidServer: 'Enter a valid http(s) server address',
       errorAuth: 'The server rejected this participant identity',
       errorRateLimited: 'Too many uploads; try again shortly',
+      errorNicknameTaken: 'That nickname is already taken; choose another one',
       errorSecureContext: 'This page is not a secure context, so it cannot create a secure identity or hash session IDs',
       errorHttp: 'Server returned HTTP {status}',
       errorDeleteNetwork: 'Could not reach the server; nothing was deleted',

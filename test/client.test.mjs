@@ -133,6 +133,8 @@ test('registers composer controls and a settings section with bilingual copy', (
   assert.ok(zhKeys.includes('boardError'))
   assert.ok(zhKeys.includes('badgeTitle'))
   assert.ok(zhKeys.includes('badgeOpenHint'))
+  assert.ok(zhKeys.includes('nicknameHint'))
+  assert.ok(zhKeys.includes('errorNicknameTaken'))
 
   assert.equal(mod.speedColor(10), 'rgb(37, 99, 235)')
   assert.equal(mod.speedColor(60), 'rgb(220, 38, 38)')
@@ -178,6 +180,26 @@ test('rank badge is a link that opens the leaderboard in a new tab', async () =>
   assert.equal(badge.children[0], '速榜 #1')
 
   rankStore.setEnabled(false)
+})
+
+test('a nickname conflict surfaces as a dedicated error', async () => {
+  const fakeFetch = async (url, init = {}) => {
+    const parsed = new URL(url)
+    if (parsed.pathname === '/api/report' && init.method === 'POST') {
+      return jsonResponse({ ok: false, error: 'nickname_taken' }, 409)
+    }
+    throw new Error(`unexpected fetch: ${parsed.pathname}`)
+  }
+  const store = makeStore(memoryStorage(), fakeFetch)
+  assert.equal(store.updateProfile({ nickname: 'Taken', serverUrl: 'https://rank.example.test' }), true)
+  assert.equal(store.setEnabled(true), true)
+
+  const result = await store.reportSession({ sessionId: 'session-1', metrics: metrics() })
+
+  assert.equal(result, null)
+  assert.equal(store.getState().status, 'error')
+  assert.equal(store.getState().error.code, 'nickname-taken')
+  assert.equal(store.getState().error.status, 409)
 })
 
 test('opt-in store uploads a hashed snapshot, refreshes rank, and deletes it', async () => {
